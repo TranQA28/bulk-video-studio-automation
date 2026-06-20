@@ -169,6 +169,91 @@ class RunController:
 controller = RunController()
 
 
+class DownloadController:
+    """Tải video từ nguồn ngoài (URL list / Google Sheet) vào thư mục Input."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.thread: threading.Thread | None = None
+        self._stop = False
+        self.reset()
+
+    def reset(self) -> None:
+        self.status = "idle"  # idle|running|done|error|stopped
+        self.message = ""
+        self.log: deque[str] = deque(maxlen=400)
+        self.results: list[dict[str, Any]] = []
+        self.pct = 0
+        self._stop = False
+
+    def snapshot(self) -> dict[str, Any]:
+        with self.lock:
+            return {
+                "status": self.status, "message": self.message, "pct": self.pct,
+                "log": list(self.log), "results": list(self.results),
+                "running": self.status == "running",
+            }
+
+    def _log(self, msg: str) -> None:
+        with self.lock:
+            self.log.append(msg)
+
+    def start(self, source_type: str, value: str) -> dict[str, Any]:
+        with self.lock:
+            if self.status == "running":
+                return {"ok": False, "error": "Đang tải rồi."}
+            self.reset()
+            self.status = "running"
+            self.message = "Đang chuẩn bị nguồn…"
+        self.thread = threading.Thread(target=self._run, args=(source_type, value), daemon=True)
+        self.thread.start()
+        return {"ok": True}
+
+    def _run(self, source_type: str, value: str) -> None:
+        from automation.downloader import sheet_to_urls, parse_url_list, download_videos
+        cfg = Config.load()
+        cfg.ensure_dirs()
+        try:
+            if source_type == "sheet":
+                urls = sheet_to_urls(value)
+            else:
+                urls = parse_url_list(value)
+            self._log(f"Tìm thấy {len(urls)} URL.")
+            if not urls:
+                with self.lock:
+                    self.status = "done"; self.message = "Không có URL hợp lệ."
+                return
+            ffmpeg_dir = str(Path(cfg.ffmpeg_path).parent) if cfg.ffmpeg_path else ""
+            res = download_videos(
+                urls, cfg.input_folder, ffmpeg_dir=ffmpeg_dir,
+                on_progress=lambda pct, _l: setattr(self, "pct", pct),
+                on_log=self._log,
+                should_stop=lambda: self._stop,
+            )
+            with self.lock:
+                self.results = [
+                    {"url": r.url, "status": r.status, "title": r.title,
+                     "file": Path(r.file).name if r.file else "", "error": r.error}
+                    for r in res
+                ]
+                ok = sum(1 for r in res if r.status == "completed")
+                self.status = "stopped" if self._stop else "done"
+                self.message = f"Tải xong: {ok}/{len(res)} video vào Input"
+        except Exception as e:
+            with self.lock:
+                self.status = "error"; self.message = f"Lỗi: {e}"
+                self.log.append(f"[ERROR] {e}")
+
+    def stop(self) -> dict[str, Any]:
+        self._stop = True
+        with self.lock:
+            self.message = "Đang dừng tải…"
+        return {"ok": True}
+
+
+downloader = DownloadController()
+
+
 # --------------------------------------------------------------------------- #
 #  FastAPI app
 # --------------------------------------------------------------------------- #
@@ -245,11 +330,35 @@ def status() -> JSONResponse:
     return JSONResponse(controller.snapshot())
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(str(STATIC_DIR / "index.html"))
+@app.post("/api/sources/preview")
+def sources_preview(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    """Xem trước danh sách URL từ nguồn (không tải)."""
+    from automation.downloader import sheet_to_urls, parse_url_list
+    stype = body.get("source_type", "urls")
+    value = body.get("value", "")
+    try:
+        urls = sheet_to_urls(value) if stype == "sheet" else parse_url_list(value)
+        return {"ok": True, "count": len(urls), "urls": urls[:50]}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
 
 
-# static assets (css/js) under /static
+@app.post("/api/download/start")
+def download_start(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    return downloader.start(body.get("source_type", "urls"), body.get("value", ""))
+
+
+@app.post("/api/download/stop")
+def download_stop() -> dict[str, Any]:
+    return downloader.stop()
+
+
+@app.get("/api/download/status")
+def download_status() -> JSONResponse:
+    return JSONResponse(downloader.snapshot())
+
+
+# Serve the UI at root (index.html + sibling style.css/app.js). Mounted LAST so all
+# /api/* routes above take precedence. Same relative layout as GitHub Pages (docs/).
 if STATIC_DIR.is_dir():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="root")

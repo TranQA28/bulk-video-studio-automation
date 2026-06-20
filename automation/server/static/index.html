@@ -3,139 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bulk Video Studio — Tự động hóa</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <title>Bulk Video Studio — Automation</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <div class="brand">
       <span class="logo">▶</span>
-      <div>
-        <h1>Bulk Video Studio — Tự động hóa</h1>
-        <small id="version">Affiliate Reels Auto</small>
+      <div class="brand-text">
+        <h1>Bulk Video Studio <span>Automation</span></h1>
+        <small>Tự động tải · chỉnh · render hàng loạt</small>
       </div>
     </div>
     <div class="status">
       <div class="agentbox">
         <span id="connDot" class="dot off" title="Trạng thái kết nối agent"></span>
         <input id="agentUrl" type="text" placeholder="http://127.0.0.1:8787"
-               title="Địa chỉ agent chạy trên máy có Bulk Video Studio" />
-        <button id="connectBtn" class="btn ghost small">Kết nối</button>
+               title="Địa chỉ agent trên máy có Bulk Video Studio" />
+        <button id="connectBtn" class="btn small">Kết nối</button>
       </div>
       <span id="statusBadge" class="badge idle">Sẵn sàng</span>
     </div>
   </header>
 
   <div id="agentBanner" class="banner hidden">
-    ⚠ Chưa kết nối được agent. Trang này chỉ là giao diện — hãy chạy
+    ⚠ Chưa kết nối được agent. Trang này là giao diện điều khiển — hãy chạy
     <code>BulkAutoStudio.exe</code> (hoặc <code>python web.py</code>) trên máy có Bulk Video
-    Studio, rồi nhập địa chỉ agent ở trên và bấm <b>Kết nối</b>.
+    Studio, nhập địa chỉ agent ở trên rồi bấm <b>Kết nối</b>.
   </div>
 
   <main>
-    <!-- LEFT: config -->
-    <section class="panel" id="configPanel">
-      <h2>⚙️ Cấu hình</h2>
+    <!-- ============ LEFT ============ -->
+    <div class="col">
 
-      <fieldset>
-        <legend>Thư mục</legend>
-        <label>Input (video gốc)
-          <input type="text" data-key="input_folder" />
-        </label>
-        <label>Output (Video Da Sua)
-          <input type="text" data-key="output_folder" />
-        </label>
-      </fieldset>
-
-      <fieldset>
-        <legend>Logo / Intro / Outro / Nhạc</legend>
-        <label>Logo folder <input type="text" data-key="logo_folder" /></label>
-        <div class="row">
-          <label>Intro folder <input type="text" data-key="intro_folder" /></label>
-          <label class="narrow">Xác suất <input type="number" step="0.1" min="0" max="1" data-key="intro_prob" /></label>
+      <!-- SOURCES / DOWNLOAD -->
+      <section class="card">
+        <div class="card-head"><h2>🔗 Nguồn dữ liệu</h2><span class="tag">Tải video</span></div>
+        <div class="tabs">
+          <button class="tab active" data-src="urls">Danh sách link</button>
+          <button class="tab" data-src="sheet">Google Sheet</button>
         </div>
-        <div class="row">
-          <label>Outro folder <input type="text" data-key="outro_folder" /></label>
-          <label class="narrow">Xác suất <input type="number" step="0.1" min="0" max="1" data-key="outro_prob" /></label>
+        <div class="tabpane" data-pane="urls">
+          <textarea id="urlInput" rows="4" placeholder="Dán link video (YouTube, TikTok, Facebook, link .mp4…), mỗi dòng một link"></textarea>
         </div>
-        <div class="row">
-          <label>Logo xác suất <input type="number" step="0.1" min="0" max="1" data-key="logo_prob" /></label>
-          <label>Nhạc folder <input type="text" data-key="music_folder" /></label>
+        <div class="tabpane hidden" data-pane="sheet">
+          <input id="sheetInput" type="text" placeholder="Dán link Google Sheet (chia sẻ: ai có link đều xem)" />
+          <small class="hint">Agent đọc các ô chứa link video trong Sheet.</small>
         </div>
-      </fieldset>
+        <div class="actions">
+          <button id="previewBtn" class="btn ghost">👁 Xem trước</button>
+          <button id="downloadBtn" class="btn primary">⬇ Tải về Input</button>
+          <button id="dlStopBtn" class="btn danger" disabled>■ Dừng</button>
+        </div>
+        <span id="previewMsg" class="hint"></span>
+        <div class="progress slim"><div id="dlFill" class="fill"></div></div>
+        <pre id="dlLog" class="log mini"></pre>
+      </section>
 
-      <fieldset>
-        <legend>Tốc độ & phụ đề</legend>
-        <label>Chế độ phát hiện tốc độ
-          <select data-key="speed_mode">
-            <option value="auto">auto (marker → heuristic)</option>
-            <option value="marker">marker (tên file)</option>
-            <option value="heuristic">heuristic (cắt cảnh)</option>
-            <option value="off">off (không đổi tốc độ)</option>
-          </select>
+      <!-- CONFIG -->
+      <section class="card">
+        <div class="card-head"><h2>⚙️ Cấu hình</h2></div>
+
+        <fieldset>
+          <legend>Thư mục</legend>
+          <label>Input (video gốc)<input type="text" data-key="input_folder" /></label>
+          <label>Output (Video Da Sua)<input type="text" data-key="output_folder" /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Logo · Intro · Outro · Nhạc</legend>
+          <label>Logo folder<input type="text" data-key="logo_folder" /></label>
+          <div class="row">
+            <label>Intro folder<input type="text" data-key="intro_folder" /></label>
+            <label class="narrow">Xác suất<input type="number" step="0.1" min="0" max="1" data-key="intro_prob" /></label>
+          </div>
+          <div class="row">
+            <label>Outro folder<input type="text" data-key="outro_folder" /></label>
+            <label class="narrow">Xác suất<input type="number" step="0.1" min="0" max="1" data-key="outro_prob" /></label>
+          </div>
+          <div class="row">
+            <label class="narrow">Logo xác suất<input type="number" step="0.1" min="0" max="1" data-key="logo_prob" /></label>
+            <label>Nhạc folder<input type="text" data-key="music_folder" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tốc độ &amp; nhận diện</legend>
+          <label>Chế độ phát hiện tốc độ
+            <select data-key="speed_mode">
+              <option value="auto">auto (marker → heuristic)</option>
+              <option value="marker">marker (tên file)</option>
+              <option value="heuristic">heuristic (cắt cảnh)</option>
+              <option value="off">off (giữ nguyên tốc độ)</option>
+            </select>
+          </label>
+          <label>Marker "đã tua"<input type="text" data-key="fast_markers" /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Nâng cao</legend>
+          <div class="row">
+            <label class="narrow">Debug port<input type="number" data-key="debug_port" /></label>
+            <label class="narrow">Timeout (s)<input type="number" data-key="job_timeout" /></label>
+          </div>
+          <label>Đường dẫn app (.exe)<input type="text" data-key="exe_path" /></label>
+        </fieldset>
+
+        <button id="saveConfig" class="btn">💾 Lưu cấu hình</button>
+        <span id="configMsg" class="hint"></span>
+      </section>
+    </div>
+
+    <!-- ============ RIGHT ============ -->
+    <div class="col">
+      <section class="card grow">
+        <div class="card-head"><h2>🚀 Render hàng loạt</h2></div>
+
+        <div class="scanbox">
+          <button id="scanBtn" class="btn ghost">🔍 Quét Input</button>
+          <span id="scanResult" class="hint"></span>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="testMode" />
+          Chế độ thử (profile riêng — không đụng app đang chạy)
         </label>
-        <label>Marker "đã tua" (phân cách dấu phẩy)
-          <input type="text" data-key="fast_markers" />
-        </label>
-      </fieldset>
 
-      <fieldset>
-        <legend>Nâng cao</legend>
-        <div class="row">
-          <label class="narrow">Debug port <input type="number" data-key="debug_port" /></label>
-          <label class="narrow">Job timeout (s) <input type="number" data-key="job_timeout" /></label>
+        <div class="actions">
+          <button id="runBtn" class="btn primary big">▶ Bắt đầu Render</button>
+          <button id="stopBtn" class="btn danger" disabled>■ Dừng</button>
         </div>
-        <label>Đường dẫn app (.exe)
-          <input type="text" data-key="exe_path" />
-        </label>
-      </fieldset>
 
-      <button id="saveConfig" class="btn">💾 Lưu cấu hình</button>
-      <span id="configMsg" class="hint"></span>
-    </section>
-
-    <!-- RIGHT: run -->
-    <section class="panel" id="runPanel">
-      <h2>🚀 Chạy hàng loạt</h2>
-
-      <div class="scanbox">
-        <button id="scanBtn" class="btn ghost">🔍 Quét Input</button>
-        <span id="scanResult" class="hint"></span>
-      </div>
-
-      <label class="check">
-        <input type="checkbox" id="testMode" />
-        Chế độ thử (profile riêng, không đụng app đang chạy — thư viện nhạc rỗng)
-      </label>
-
-      <div class="actions">
-        <button id="runBtn" class="btn primary">▶ Bắt đầu Render</button>
-        <button id="stopBtn" class="btn danger" disabled>■ Dừng</button>
-      </div>
-
-      <div class="progress">
-        <div class="progress-head">
-          <span id="progLabel">—</span>
-          <span id="progCount"></span>
+        <div class="progress">
+          <div class="progress-head"><span id="progLabel">—</span><span id="progCount"></span></div>
+          <div class="bar"><div id="progFill" class="fill"></div></div>
         </div>
-        <div class="bar"><div id="progFill" class="fill"></div></div>
-      </div>
 
-      <h3>Nhật ký</h3>
-      <pre id="log" class="log"></pre>
+        <h3>Nhật ký</h3>
+        <pre id="log" class="log"></pre>
 
-      <h3>Kết quả</h3>
-      <table id="results">
-        <thead><tr><th>Video</th><th>Trạng thái</th><th>Speed</th><th>Subtitle</th><th>Whisper</th><th>Output</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </section>
+        <h3>Kết quả</h3>
+        <div class="table-wrap">
+          <table id="results">
+            <thead><tr><th>Video</th><th>Trạng thái</th><th>Speed</th><th>Subtitle</th><th>Whisper</th><th>Output</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <footer>
-    <span>Render chạy cục bộ qua Bulk Video Studio + FFmpeg. © Bulk Auto</span>
-  </footer>
+  <footer>Render chạy cục bộ qua Bulk Video Studio + FFmpeg · Giao diện có thể đặt trên GitHub Pages (miễn phí)</footer>
 
-  <script src="/static/app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

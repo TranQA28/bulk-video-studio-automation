@@ -53,6 +53,15 @@ python run.py status | backup | randdemo
 
 > Cả 3 đều dùng chung lõi `automation/` và **render cục bộ** qua Bulk Video Studio + FFmpeg.
 
+## Nguồn dữ liệu — tải video từ bên ngoài
+Trên giao diện, khu **🔗 Nguồn dữ liệu**:
+- **Danh sách link**: dán URL (YouTube / TikTok / Facebook / Instagram / link `.mp4`…),
+  mỗi dòng một link → **Tải về Input** (engine: yt-dlp + FFmpeg).
+- **Google Sheet**: dán link Sheet công khai → agent đọc các ô chứa link → tải hàng loạt.
+- Tải xong tự quét lại Input, sẵn sàng bấm **Render**.
+
+> Nguồn cần đăng nhập (tài khoản riêng, web nội bộ) sẽ thêm connector khi bạn cấp quyền.
+
 ## Đưa giao diện lên GitHub Pages (online)
 
 > **Quan trọng:** GitHub Pages chỉ host **giao diện** (file tĩnh). Việc render vẫn chạy

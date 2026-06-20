@@ -7,6 +7,9 @@ fastapi>=0.110
 uvicorn[standard]>=0.29
 pywebview>=5.0          # cửa sổ desktop (Windows: dùng WebView2 + pythonnet)
 
+# --- Nguồn dữ liệu / tải video ---
+yt-dlp>=2025.1.1        # tải từ YouTube/TikTok/Facebook/link trực tiếp
+
 # --- Đóng gói .exe (chỉ khi build) ---
 pyinstaller>=6.0
 

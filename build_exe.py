@@ -28,6 +28,7 @@ def main() -> None:
         f"--paths={ROOT}",
         "--collect-submodules=uvicorn",
         "--collect-all=webview",
+        "--collect-all=yt_dlp",
         "--hidden-import=clr",
         "--hidden-import=automation",
         "--hidden-import=uvicorn.lifespan.on",

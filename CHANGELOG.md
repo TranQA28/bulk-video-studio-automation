@@ -3,6 +3,38 @@
 Tất cả thay đổi đáng kể của hệ thống automation được ghi tại đây.
 Tuân theo Semantic Versioning (MAJOR.MINOR.PATCH).
 
+## [v0.7.0] — 2026-06-20
+
+Giao diện chuyên nghiệp (đen + xanh dương) + Nguồn dữ liệu ngoài (tải video).
+
+### Giao diện
+- Thiết kế lại toàn bộ: theme **đen**, nút **xanh dương**, layout 2 cột chuyên nghiệp
+  (card, tab, thanh tiến trình phát sáng, bảng kết quả sticky-header, glow xanh).
+- `index.html` + `style.css` + `app.js` viết lại; `server/app.py` mount UI ở `/`
+  (index/style/app cùng cấp → chạy cả local lẫn GitHub Pages).
+
+### File mới — Nguồn dữ liệu / Downloader
+- `automation/downloader/engine.py` — `download_videos()` bằng **yt-dlp**
+  (YouTube/TikTok/Facebook/Instagram/link .mp4…), trỏ FFmpeg bundled để ghép luồng.
+- `automation/downloader/sources.py` — `parse_url_list()` (tách link từ text),
+  `sheet_to_urls()` (đọc Google Sheet công khai qua CSV export, lấy mọi ô link).
+- `server/app.py` — `DownloadController` + endpoints `/api/sources/preview`,
+  `/api/download/start|stop|status`. Tải về thẳng thư mục **Input** rồi sẵn sàng render.
+
+### Khu "Nguồn dữ liệu" trên giao diện
+- Tab **Danh sách link** (dán URL) hoặc **Google Sheet** → Xem trước → Tải về Input.
+- Tải xong tự quét lại Input để render.
+
+### Kiểm thử đã chạy
+- UI phục vụ ở `/`, `/style.css`, `/app.js` — **PASS**.
+- `/api/sources/preview` tách link — **PASS**.
+- **Tải video thật** (`/api/download/start` link mp4 mẫu) → file về Input, done 1/1 — **PASS**.
+
+### Phụ thuộc
+- Thêm `yt-dlp` (đã cài). requirements.txt cập nhật.
+
+---
+
 ## [v0.6.0] — 2026-06-19
 
 GitHub Pages-ready: host giao diện online (điều khiển agent cục bộ).
