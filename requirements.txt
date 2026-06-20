@@ -1,0 +1,19 @@
+# --- Core automation (lõi) ---
+# Lõi điều khiển app + randomizer chỉ dùng Python standard library (CDP qua socket,
+# sqlite3, ctypes) → chạy trên Python 3.11+ không cần cài gì.
+
+# --- Web / Desktop UI ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pywebview>=5.0          # cửa sổ desktop (Windows: dùng WebView2 + pythonnet)
+
+# --- Đóng gói .exe (chỉ khi build) ---
+pyinstaller>=6.0
+
+# --- Dev / test ---
+pytest>=8.0
+
+# --- Tùy chọn (module sau) ---
+#   requests        # downloader (web/sheets)
+#   opencv-python   # LEVEL 3 image recognition fallback
+#   pytesseract     # LEVEL 3 OCR fallback

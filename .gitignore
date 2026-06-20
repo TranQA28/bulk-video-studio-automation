@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# PyInstaller build output
+build/
+dist/
+*.spec
+
+# Runtime / generated (machine-specific, not for the repo)
+logs/
+backups/
+_test_profile/
+_spike_profile/
+_itest_profile/
+Input/
+Video Da Sua/
+assets/
+*.out
+
+# Local config (machine-specific paths). Use config.example.json as template.
+config.json
+config_itest.json

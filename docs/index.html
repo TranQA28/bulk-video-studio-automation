@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Video Studio — Tự động hóa</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">▶</span>
+      <div>
+        <h1>Bulk Video Studio — Tự động hóa</h1>
+        <small id="version">Affiliate Reels Auto</small>
+      </div>
+    </div>
+    <div class="status">
+      <div class="agentbox">
+        <span id="connDot" class="dot off" title="Trạng thái kết nối agent"></span>
+        <input id="agentUrl" type="text" placeholder="http://127.0.0.1:8787"
+               title="Địa chỉ agent chạy trên máy có Bulk Video Studio" />
+        <button id="connectBtn" class="btn ghost small">Kết nối</button>
+      </div>
+      <span id="statusBadge" class="badge idle">Sẵn sàng</span>
+    </div>
+  </header>
+
+  <div id="agentBanner" class="banner hidden">
+    ⚠ Chưa kết nối được agent. Trang này chỉ là giao diện — hãy chạy
+    <code>BulkAutoStudio.exe</code> (hoặc <code>python web.py</code>) trên máy có Bulk Video
+    Studio, rồi nhập địa chỉ agent ở trên và bấm <b>Kết nối</b>.
+  </div>
+
+  <main>
+    <!-- LEFT: config -->
+    <section class="panel" id="configPanel">
+      <h2>⚙️ Cấu hình</h2>
+
+      <fieldset>
+        <legend>Thư mục</legend>
+        <label>Input (video gốc)
+          <input type="text" data-key="input_folder" />
+        </label>
+        <label>Output (Video Da Sua)
+          <input type="text" data-key="output_folder" />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Logo / Intro / Outro / Nhạc</legend>
+        <label>Logo folder <input type="text" data-key="logo_folder" /></label>
+        <div class="row">
+          <label>Intro folder <input type="text" data-key="intro_folder" /></label>
+          <label class="narrow">Xác suất <input type="number" step="0.1" min="0" max="1" data-key="intro_prob" /></label>
+        </div>
+        <div class="row">
+          <label>Outro folder <input type="text" data-key="outro_folder" /></label>
+          <label class="narrow">Xác suất <input type="number" step="0.1" min="0" max="1" data-key="outro_prob" /></label>
+        </div>
+        <div class="row">
+          <label>Logo xác suất <input type="number" step="0.1" min="0" max="1" data-key="logo_prob" /></label>
+          <label>Nhạc folder <input type="text" data-key="music_folder" /></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Tốc độ & phụ đề</legend>
+        <label>Chế độ phát hiện tốc độ
+          <select data-key="speed_mode">
+            <option value="auto">auto (marker → heuristic)</option>
+            <option value="marker">marker (tên file)</option>
+            <option value="heuristic">heuristic (cắt cảnh)</option>
+            <option value="off">off (không đổi tốc độ)</option>
+          </select>
+        </label>
+        <label>Marker "đã tua" (phân cách dấu phẩy)
+          <input type="text" data-key="fast_markers" />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Nâng cao</legend>
+        <div class="row">
+          <label class="narrow">Debug port <input type="number" data-key="debug_port" /></label>
+          <label class="narrow">Job timeout (s) <input type="number" data-key="job_timeout" /></label>
+        </div>
+        <label>Đường dẫn app (.exe)
+          <input type="text" data-key="exe_path" />
+        </label>
+      </fieldset>
+
+      <button id="saveConfig" class="btn">💾 Lưu cấu hình</button>
+      <span id="configMsg" class="hint"></span>
+    </section>
+
+    <!-- RIGHT: run -->
+    <section class="panel" id="runPanel">
+      <h2>🚀 Chạy hàng loạt</h2>
+
+      <div class="scanbox">
+        <button id="scanBtn" class="btn ghost">🔍 Quét Input</button>
+        <span id="scanResult" class="hint"></span>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="testMode" />
+        Chế độ thử (profile riêng, không đụng app đang chạy — thư viện nhạc rỗng)
+      </label>
+
+      <div class="actions">
+        <button id="runBtn" class="btn primary">▶ Bắt đầu Render</button>
+        <button id="stopBtn" class="btn danger" disabled>■ Dừng</button>
+      </div>
+
+      <div class="progress">
+        <div class="progress-head">
+          <span id="progLabel">—</span>
+          <span id="progCount"></span>
+        </div>
+        <div class="bar"><div id="progFill" class="fill"></div></div>
+      </div>
+
+      <h3>Nhật ký</h3>
+      <pre id="log" class="log"></pre>
+
+      <h3>Kết quả</h3>
+      <table id="results">
+        <thead><tr><th>Video</th><th>Trạng thái</th><th>Speed</th><th>Subtitle</th><th>Whisper</th><th>Output</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span>Render chạy cục bộ qua Bulk Video Studio + FFmpeg. © Bulk Auto</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
